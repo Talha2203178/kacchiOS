@@ -63,7 +63,7 @@ void timer_interrupt_2(void){
     }
     tick++;
     outb(0x20, 0x20);
-    if(tick==tickTime){
+    if(tick>=tickTime){
         tick = 0;
         resched();
     }

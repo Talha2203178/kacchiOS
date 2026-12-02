@@ -24,8 +24,8 @@ void test_time_quanta1(void){
 void test_time_quanta2(void){
     for(int i = 0; i < 1000; i++){
         serial_puts("Test Process 2\n");
-        if(i==500){
-            setTickTime(3);
+        if(i==600){
+            setTickTime(100);
         }
     }
 }
