@@ -3,9 +3,11 @@
 #include <io.h>
 #include <serial.h>
 #include <queue.h>
+#include <interrupts.h>
 
 static void idt_gate(uint8_t idt_num, uint16_t segment, uint32_t offset, uint8_t types);
 void init_idt();
+void setTickTime(int time);
 
 struct idt_list idt[256];
 struct idt_pos idtp;
@@ -59,8 +61,21 @@ void timer_interrupt_2(void){
     if (prptr->prprio < MINKEY) {
         prptr->prprio--;
     }
+    tick++;
     outb(0x20, 0x20);
-    resched();
+    if(tick==tickTime){
+        tick = 0;
+        resched();
+    }
+    return;
+}
+
+void setTickTime(int time){
+    uint32_t mask = irq_save();
+    if(time > 0){
+        tickTime = time;
+    }
+    irq_restore(mask);
 }
 //https://wiki.osdev.org/Interrupt_Descriptor_Table
 //https://wiki.osdev.org/Interrupt_Service_Routines

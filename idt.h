@@ -16,3 +16,6 @@ struct idt_pos{
 extern void timer_interrupt_handler(void);
 extern void set_idt_reg(uint32_t address);
 void init_idt();
+extern int tick;
+extern int tickTime;
+void setTickTime(int time);

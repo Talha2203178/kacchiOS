@@ -1,16 +1,19 @@
 #include <memory.h>
 #include "serial.h"
 #include "types.h"
+#include "interrupts.h"
 
 struct blockstr freemem; 
 
 void *heapcrt(uint32_t nbytes)
 {
     struct blockstr *prev, *curr, *leftover;
+    uint32_t mask = irq_save();
 
     if (0 == nbytes)
     {
         serial_puts("Can not assign 0 bytes in heap\n");
+        irq_restore(mask);
         return NULL;
     }
 
@@ -26,7 +29,7 @@ void *heapcrt(uint32_t nbytes)
             serial_puts("Block matched exactly in heap\n");
             prev->next = curr->next;
             freemem.size -= nbytes;
-
+            irq_restore(mask);
             return (void *)(curr);
         }
         else if (curr->size > nbytes)
@@ -39,11 +42,13 @@ void *heapcrt(uint32_t nbytes)
             leftover->size = curr->size - nbytes;
             freemem.size -= nbytes;
 
+            irq_restore(mask);
             return (void *)(curr);
         }
         prev = curr;
         curr = curr->next;
     }
+    irq_restore(mask);
     return NULL;
 }
 
@@ -52,12 +57,14 @@ char *heapkill(void *memptr, uint32_t nbytes)
 {
     struct blockstr *block, *next, *prev;
     uint32_t top;
+    uint32_t mask = irq_save();
 
     /* make sure block is in heap */
     if ((0 == nbytes)
         || ((uint32_t)memptr < (uint32_t)memsec))
         //|| ((uint32_t)memptr > (uint32_t)32))
     {
+        irq_restore(mask);
         return (char *) "error1\n";
     }
 
@@ -87,6 +94,7 @@ char *heapkill(void *memptr, uint32_t nbytes)
         || ((next != NULL) && ((uint32_t)block + nbytes) > (uint32_t)next))
     {
         serial_puts("error2\n");
+        irq_restore(mask);
          return (char *) "error2\n";
     }
 
@@ -115,6 +123,7 @@ char *heapkill(void *memptr, uint32_t nbytes)
          //serial_puts("second phase\n");
     }
     //serial_puts("heapkill returning\n");
+    irq_restore(mask);
      return (char *) "done\n";
 }
 
@@ -123,10 +132,12 @@ char *heapkill(void *memptr, uint32_t nbytes)
 void *stkcrt(uint32_t nbytes)
 {
     struct blockstr *prev, *next, *fits, *fitsprev;
+    uint32_t mask = irq_save();
 
     if (0 == nbytes)
     {
         serial_puts("Can not assign 0 bytes in stack\n");
+        irq_restore(mask);
         return NULL;
     }
 
@@ -152,6 +163,7 @@ void *stkcrt(uint32_t nbytes)
 
     if (NULL == fits)
     {
+        irq_restore(mask);
         return NULL;
     }
 
@@ -168,5 +180,6 @@ void *stkcrt(uint32_t nbytes)
     }
 
     freemem.size -= nbytes;
+    irq_restore(mask);
     return (void *)((uint32_t)fits + nbytes - sizeof(int));  //subtract sizeof(int) because, it gives address of last byte.
 }

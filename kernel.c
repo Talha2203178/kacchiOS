@@ -6,6 +6,7 @@
 #include "process.h"
 #include "semaphore.h"
 #include <ipc.h>
+#include <idt.h>
 
 #define MAX_INPUT 128
 // extern struct blockstr freemem; 
@@ -14,6 +15,7 @@
 sid32_t test_sem;
 
 void test_time_quanta1(void){
+
     for(int i = 0; i < 1000; i++){
         serial_puts("Test Process 1\n");
     }
@@ -22,6 +24,9 @@ void test_time_quanta1(void){
 void test_time_quanta2(void){
     for(int i = 0; i < 1000; i++){
         serial_puts("Test Process 2\n");
+        if(i==500){
+            setTickTime(3);
+        }
     }
 }
 
