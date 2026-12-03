@@ -13,6 +13,7 @@
 #define CALC_SUBTRACT  2
 #define CALC_MULTIPLY  3
 #define CALC_DIVIDE    4
+#define CALC_EXIT      5
 
 struct calc_operands {
     int16_t first;
@@ -191,7 +192,7 @@ static void calculator_menu(void)
         serial_puts("\n1) Add  2) Subtract  3) Multiply  4) Divide\n");
         read_line("Select operation (1-4): ", line, sizeof(line));
 
-        if (line[0] < '1' || line[0] > '4' || line[1] != '\0') {
+        if (line[0] < '1' || line[0] > '5' || line[1] != '\0') {
             serial_puts("Invalid choice.\n");
             continue;
         }
@@ -203,8 +204,13 @@ static void calculator_menu(void)
             worker = subtract_process;
         } else if (choice == CALC_MULTIPLY) {
             worker = multiply_process;
-        } else {
+        } else if (choice == CALC_DIVIDE){
             worker = divide_process;
+        } else if (choice == CALC_EXIT) {
+            kill(menu_pid);
+        } else {
+            serial_puts("Invalid choice.\n");
+            continue;
         }
 
         read_line("First integer (-32768 to 32767): ", line, sizeof(line));

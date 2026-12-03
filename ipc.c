@@ -40,6 +40,7 @@ struct msgstk rcvmsg(void){
         msgtable[i-1] = msgtable[i];
     }
     currmsg--;
+    msgtable[currmsg].mypid = -1;
     irq_restore(mask);
     return stk;
 }
