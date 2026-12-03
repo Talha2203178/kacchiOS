@@ -2,4 +2,4 @@
 *.elf
 *.bin
 *.iso
-.vscode
+.vscode/

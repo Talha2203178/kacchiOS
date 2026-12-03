@@ -149,13 +149,15 @@ void *stkcrt(uint32_t nbytes)
     fits = NULL;
     fitsprev = NULL;
 
+    int i = 0;
     /* scan list for highest block that fits */
-    while (next != NULL)
+    while (next != NULL || i == 0)
     {
         if (next->size >= nbytes)
         {
             fits = next;
             fitsprev = prev;
+            i++;
         }
         prev = next;
         next = next->next;
