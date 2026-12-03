@@ -29,6 +29,8 @@ void proc_init(void)
     currmsg = 0;
     for (i = 0; i < NPROC; i++) {
         proctab[i].prstate = PR_FREE;
+        qt[i].qprev = EMPTY;
+        qt[i].qnext = EMPTY;
     }
 
     proctab[NULLPROC].prstate = PR_CURR;

@@ -17,12 +17,11 @@ syscall resched(void)
 
     oldproc = &proctab[currpid];
     if (oldproc->prstate == PR_CURR) {
-       if (nonempty(readylist) &&
+        if (isempty(readylist) ||
             oldproc->prprio > firstkey(readylist)) {
-            //serial_puts("\nresched: putting current process back to ready list\n");
-            //irq_restore(mask);
+            irq_restore(mask);
             return OK;
-        } 
+        }
         oldproc->prstate = PR_READY;
         if (insert(currpid, readylist, oldproc->prprio) == SYSERR) {
             oldproc->prstate = PR_CURR;
@@ -38,6 +37,12 @@ syscall resched(void)
         irq_restore(mask);
         serial_puts("Here2\n");
         return SYSERR;
+    }
+
+    if (nextpid == currpid) {
+        oldproc->prstate = PR_CURR;
+        irq_restore(mask);
+        return OK;
     }
 
     currpid = nextpid;

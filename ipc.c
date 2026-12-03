@@ -70,7 +70,7 @@ void *sendmsg(char *msg, uint32_t msglen, pid32_t id){
         pid = dequeue(msgwaitlist);
     }
     else{
-        serial_puts("Here i am floating in my tin can");
+        //serial_puts("Here i am floating in my tin can");
         pid = getitem(id);
     }
     for(i = 0; i < NMSG; i++){

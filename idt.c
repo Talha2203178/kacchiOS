@@ -46,19 +46,23 @@ void init_idt(){
 }
 
 void timer_interrupt_2(void){
-    //serial_puts("Test Interrupt IN the end it doesn't even matter\n");
     struct procent *prptr;
     pid32_t first_item = getfirst(readylist);
+    int has_ready_proc = 0;
     while(first_item < NPROC){
-        prptr = &proctab[first_item];
-        if (prptr->prprio < MAXKEY) {
-            prptr->prprio++;
+        if (first_item != NULLPROC) {
+            has_ready_proc = 1;
+            prptr = &proctab[first_item];
+            if (prptr->prprio < 32767) {
+                prptr->prprio++;
+                qt[first_item].qkey = prptr->prprio;
+            }
         }
         first_item = qt[first_item].qnext;
     }
     first_item = currpid;
     prptr = &proctab[first_item];
-    if (prptr->prprio < MINKEY) {
+    if (first_item != NULLPROC && has_ready_proc && prptr->prprio > 1) {
         prptr->prprio--;
     }
     tick++;

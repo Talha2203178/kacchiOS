@@ -48,6 +48,9 @@ pid32_t enqueue(pid32_t pid, qid16_t q)
     if (isbadqid(q) || isbadpid(pid)) {
         return SYSERR;
     }
+    if (qt[pid].qnext != EMPTY || qt[pid].qprev != EMPTY) {
+        return SYSERR;
+    }
 
     tail = queuetail(q);
     prev = qt[tail].qprev;
@@ -83,10 +86,16 @@ int insert(pid32_t pid, qid16_t q, int32_t key)
     if (isbadqid(q) || isbadpid(pid)) {
         return SYSERR;
     }
+    if (qt[pid].qnext != EMPTY || qt[pid].qprev != EMPTY) {
+        return SYSERR;
+    }
 
     curr = firstid(q);
     while (curr < NPROC && qt[curr].qkey >= key) {
         curr = qt[curr].qnext;
+    }
+    if (curr < 0) {
+        return SYSERR;
     }
     prev = qt[curr].qprev;
     qt[pid].qkey = key;

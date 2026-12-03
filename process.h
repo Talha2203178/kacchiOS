@@ -4,7 +4,6 @@
 
 #include <semaphore.h>
 #include <types.h>
-#endif
 
 #ifndef NPROC
 #define NPROC		20
@@ -100,3 +99,5 @@ int ready(pid32_t pid);
 void ctxsw(char **old_sp, char *new_sp);
 
 void userret(void);
+
+#endif
