@@ -5,6 +5,7 @@
 #include "memory.h"
 #include "process.h"
 #include "calculator.h"
+#include <process_test.h>
 
 void kmain(void) {
     serial_init();
@@ -22,6 +23,7 @@ void kmain(void) {
 
     proc_init();
     __asm__ volatile ("sti");
+    resume(create((void *)test_process, 1024, 35, "test", 0));
     calculator_start();
 
     for (;;) {
