@@ -120,54 +120,60 @@ sid32_t semcreate(int32_t count)
 syscall semdelete(sid32_t sem)
 {
     struct sentry *semptr;
+    pid32_t pid;
+    uint32_t mask = irq_save();
 
-    if (isbadsem(sem))
-    {
+    if (isbadsem(sem)) {
+        irq_restore(mask);
         return SYSERR;
     }
 
     semptr = &semtab[sem];
-
-    if (semptr->semstate == SEM_FREE)
-    {
+    if (semptr->semstate == SEM_FREE) {
+        irq_restore(mask);
         return SYSERR;
-    }
-
-    while (!isempty(semptr->semqueue))
-    {
-        ready(getfirst(semptr->semqueue));
     }
 
     semptr->semstate = SEM_FREE;
 
+    while (!isempty(semptr->semqueue)) {
+        pid = dequeue(semptr->semqueue);
+        proctab[pid].prsem = -1;
+        proctab[pid].prstate = PR_READY;
+        insert(pid, readylist, proctab[pid].prprio);
+    }
+
+    resched();
+    irq_restore(mask);
     return OK;
 }
 
 syscall semreset(sid32_t sem, int32_t count)
 {
     struct sentry *semptr;
-    qid16_t semqueue;
     pid32_t pid;
+    uint32_t mask = irq_save();
 
-
-    if (isbadsem(sem) || count < 0)
-    {
+    if (isbadsem(sem) || count < 0) {
+        irq_restore(mask);
         return SYSERR;
     }
 
     semptr = &semtab[sem];
-
-    if (semptr->semstate == SEM_FREE)
-    {
+    if (semptr->semstate == SEM_FREE) {
+        irq_restore(mask);
         return SYSERR;
     }
 
-    while (!isempty(semptr->semqueue))
-    {
-        ready(getfirst(semptr->semqueue));
+    while (!isempty(semptr->semqueue)) {
+        pid = dequeue(semptr->semqueue);
+        proctab[pid].prsem = -1;
+        proctab[pid].prstate = PR_READY;
+        insert(pid, readylist, proctab[pid].prprio);
     }
 
     semptr->semcount = count;
-
+    resched();
+    irq_restore(mask);
     return OK;
 }
