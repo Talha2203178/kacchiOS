@@ -239,16 +239,24 @@ syscall getprio(pid32_t pid)
 pri16_t chprio(pid32_t pid, pri16_t newprio)
 {
     struct procent *prptr;
+    pri16_t oldprio;
+    uint32_t mask = irq_save();
 
-    if (isbadpid(pid))
-    {
+    if (isbadpid(pid)) {
+        irq_restore(mask);
         return SYSERR;
     }
 
     prptr = &proctab[pid];
-    pri16_t oldprio = prptr->prprio;
+    oldprio = prptr->prprio;
     prptr->prprio = newprio;
 
+    if (prptr->prstate == PR_READY) {
+        getitem(pid);
+        insert(pid, readylist, newprio);
+    }
+    resched();
+    irq_restore(mask);
     return oldprio;
 }
 

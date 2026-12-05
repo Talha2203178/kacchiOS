@@ -24,7 +24,7 @@ void kmain(void) {
     proc_init();
     __asm__ volatile ("sti");
     resume(create((void *)test_process, 1024, 35, "test", 0));
-    calculator_start();
+    resume(create((void *)calculator_menu, 2048, 20, "calculator", 0));
 
     for (;;) {
         __asm__ volatile ("hlt");

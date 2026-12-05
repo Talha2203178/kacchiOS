@@ -20,7 +20,6 @@ struct calc_operands {
     int16_t second;
 };
 
-static void calculator_menu(void);
 static void add_process(pid32_t menu_pid);
 static void subtract_process(pid32_t menu_pid);
 static void multiply_process(pid32_t menu_pid);
@@ -130,8 +129,6 @@ static void calculate(int32_t operation, pid32_t menu_pid)
      * Yield so the menu can wait for the reply before it is sent.
      */
     chprio(getpid(), CALC_REPLY_PRIORITY);
-    resched();
-
     switch (operation) {
     case CALC_ADD:
         result = first + second;
@@ -173,7 +170,7 @@ static void divide_process(pid32_t menu_pid)
     calculate(CALC_DIVIDE, menu_pid);
 }
 
-static void calculator_menu(void)
+void calculator_menu(void)
 {
     char line[16];
     int32_t choice;

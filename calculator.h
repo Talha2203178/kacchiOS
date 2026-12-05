@@ -1,6 +1,6 @@
 #ifndef CALCULATOR_H
 #define CALCULATOR_H
 
-void calculator_start(void);
+void calculator_menu(void);
 
 #endif
