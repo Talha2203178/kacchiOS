@@ -186,17 +186,6 @@ Press `Ctrl+A`, then `X` in QEMU's serial console to exit.
 | `make debug` | Start QEMU paused with GDB listening on port 1234 |
 | `make clean` | Remove object files and `kernel.elf` |
 
-For interactive GDB debugging:
-
-```bash
-make debug
-```
-
-Then, in another terminal:
-
-```bash
-gdb -ex 'target remote localhost:1234' -ex 'symbol-file kernel.elf'
-```
 
 ## Implementation Notes
 
