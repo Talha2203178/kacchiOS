@@ -151,7 +151,7 @@ void *stkcrt(uint32_t nbytes)
 
     int i = 0;
     /* scan list for highest block that fits */
-    while (next != NULL || i == 0)
+    while (next != NULL && i == 0)
     {
         if (next->size >= nbytes)
         {
